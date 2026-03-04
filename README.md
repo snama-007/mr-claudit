@@ -1,5 +1,7 @@
 # Mr. Claudit 🕵️ v1.0
 
+> **Mr. Claudit** = **Claud**e Code Aud**it** — a play on "Claude" + "Audit." Think of him as your personal code auditor living inside Claude Code, running eight specialist agents to sweep your codebase for problems before they reach production.
+
 **Eight-agent code quality, performance, security, and safety sweep for Claude Code.**
 
 One command. Eight specialists. Zero regressions.
