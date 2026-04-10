@@ -122,13 +122,29 @@ agent_extensions:
         description: "except Exception — too broad, catch specific errors"
 
 # Frameworks the plugin understands
+# Detection rules:
+#   detect_files     — any of these paths exist relative to project root
+#   detect_packages  — any of these package names appear in requirements.txt /
+#                      pyproject.toml / Pipfile / setup.py / uv.lock
 frameworks:
   - name: Django
-    detect: ["manage.py", "django" in requirements]
-    extra_checks: ["N+1 ORM queries", "missing select_related", "raw SQL injection"]
+    detect_files: ["manage.py"]
+    detect_packages: ["django", "Django"]
+    extra_checks:
+      - "N+1 ORM queries"
+      - "missing select_related / prefetch_related"
+      - "raw SQL injection via .raw() / cursor.execute"
   - name: FastAPI
-    detect: ["fastapi" in requirements]
-    extra_checks: ["missing response_model", "sync in async route", "missing Depends"]
+    detect_files: []
+    detect_packages: ["fastapi"]
+    extra_checks:
+      - "missing response_model"
+      - "sync call in async route"
+      - "missing Depends() for shared state"
   - name: Flask
-    detect: ["flask" in requirements]
-    extra_checks: ["missing CSRF protection", "debug=True in prod", "secret_key exposed"]
+    detect_files: []
+    detect_packages: ["flask", "Flask"]
+    extra_checks:
+      - "missing CSRF protection"
+      - "debug=True in production"
+      - "secret_key exposed in source"

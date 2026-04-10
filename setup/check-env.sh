@@ -17,15 +17,8 @@ BLUE='\033[0;34m'
 DIM='\033[2m'
 NC='\033[0m'
 
-# Ensure user-level installs are discoverable (npm, pnpm, yarn, pipx)
-[ -d "$HOME/.npm-global/bin" ] && export PATH="$HOME/.npm-global/bin:$PATH"
-[ -d "$HOME/.local/bin" ] && export PATH="$HOME/.local/bin:$PATH"
-[ -d "$HOME/.local/share/pnpm" ] && export PATH="$HOME/.local/share/pnpm:$PATH"
-[ -d "$HOME/Library/pnpm" ] && export PATH="$HOME/Library/pnpm:$PATH"
-[ -d "$HOME/.yarn/bin" ] && export PATH="$HOME/.yarn/bin:$PATH"
-[ -d "$HOME/.config/yarn/global/node_modules/.bin" ] && export PATH="$HOME/.config/yarn/global/node_modules/.bin:$PATH"
-
-# Load shared helpers (portable run_timed wrapper, etc.)
+# Load shared helpers — provides run_timed + PATH extension for
+# user-level tool installs (pip --user, ~/.npm-global, pnpm, yarn, brew)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./lib.sh
 . "$SCRIPT_DIR/lib.sh"

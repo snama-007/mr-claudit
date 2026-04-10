@@ -128,16 +128,43 @@ agent_extensions:
         description: "Nested callbacks >3 levels — refactor to async/await"
 
 # Frameworks the plugin understands
+# Detection rules:
+#   detect_files     — any of these paths (glob) exist in project root
+#   detect_packages  — any of these package names appear in
+#                      package.json dependencies / devDependencies
 frameworks:
   - name: React
-    detect: ["react" in package.json dependencies]
-    extra_checks: ["missing key prop", "state mutation", "stale closure in useEffect"]
+    detect_files: []
+    detect_packages: ["react"]
+    extra_checks:
+      - "missing key prop on list renders"
+      - "state mutation in place"
+      - "stale closure in useEffect deps"
   - name: Next.js
-    detect: ["next" in package.json dependencies, "next.config.*"]
-    extra_checks: ["client component misuse", "missing metadata", "blocking data fetch"]
+    detect_files: ["next.config.js", "next.config.mjs", "next.config.ts"]
+    detect_packages: ["next"]
+    extra_checks:
+      - "client/server component misuse"
+      - "missing metadata export"
+      - "blocking data fetch in server component"
   - name: Express
-    detect: ["express" in package.json dependencies]
-    extra_checks: ["missing helmet", "no rate limiting", "sync error handler"]
+    detect_files: []
+    detect_packages: ["express"]
+    extra_checks:
+      - "missing helmet middleware"
+      - "no rate limiting"
+      - "sync error handler swallows errors"
   - name: NestJS
-    detect: ["@nestjs/core" in package.json dependencies]
-    extra_checks: ["missing guards", "circular dependency", "missing DTO validation"]
+    detect_files: []
+    detect_packages: ["@nestjs/core"]
+    extra_checks:
+      - "missing guards on protected routes"
+      - "circular dependency between modules"
+      - "missing DTO validation"
+  - name: Vite
+    detect_files: ["vite.config.js", "vite.config.ts", "vite.config.mjs"]
+    detect_packages: ["vite"]
+    extra_checks:
+      - "env vars not prefixed with VITE_"
+      - "missing build.target for legacy browsers"
+      - "public/ assets referenced with absolute paths"
