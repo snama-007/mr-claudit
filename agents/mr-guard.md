@@ -4,7 +4,7 @@
 breaks existing behaviour, public interfaces, or data contracts. Mr. Guard is
 the last checkpoint before any change touches a file.
 
-Mr. Guard reads every proposed fix from all six scanning agents and classifies
+Mr. Guard reads every proposed fix from all eight scanning agents and classifies
 each one with a confidence score. His classification is final — it overrides
 all other agents.
 

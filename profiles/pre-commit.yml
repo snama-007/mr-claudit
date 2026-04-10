@@ -32,6 +32,9 @@ agents:
     enabled: true
     depth: shallow        # naming + obvious violations only
     focus: [naming, complexity]
+  mr-bridge:
+    enabled: false        # pre-commit operates on a partial file set; cross-layer
+                          # analysis needs whole-project scope to be meaningful
 
 guard:
   enabled: true

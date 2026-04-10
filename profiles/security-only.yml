@@ -1,10 +1,10 @@
 # Mr. Claudit — Security-Only Scan Profile
-# Shield + Plumber only. Focused security audit. ~1-2 minutes.
+# Shield + Plumber + Bridge (auth/CORS drift). Focused security audit. ~1-2 minutes.
 # Usage: "Mr. Claudit run --security" or "security audit this"
 
 profile: security-only
 display_name: "Security Audit"
-description: "Focused security and secrets scan. Shield + Plumber only."
+description: "Focused security and secrets scan. Shield + Plumber + Bridge (auth/CORS drift)."
 estimated_time: "1-2 minutes"
 
 agents:
@@ -24,6 +24,11 @@ agents:
     enabled: false
   mr-mentor:
     enabled: false
+  mr-bridge:
+    enabled: true
+    depth: deep           # auth flow, CORS, token handling across BE↔FE
+    activation: conditional   # only runs when both BE and FE code exist in scope
+    focus: [AUTH, CORS, ERROR]   # security-relevant bridge checks only
 
 guard:
   enabled: true
