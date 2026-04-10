@@ -1,6 +1,6 @@
 ---
 name: mr-claudit
-version: "1.1"
+version: "1.2"
 description: >
   Mr. Claudit is a nine-agent code quality, performance, security, and safety sweep.
   Trigger whenever the user says "Mr. Claudit run", "run Mr. Claudit", "claudit",
@@ -18,7 +18,7 @@ description: >
   Mr. Guard always has veto power — no fix lands without his approval.
 ---
 
-# Mr. Claudit 🕵️ v1.1
+# Mr. Claudit 🕵️ v1.2
 
 Nine specialised agents sweep the target in one command.
 
@@ -26,7 +26,7 @@ Nine specialised agents sweep the target in one command.
 
 Select a scan depth. Default is `full`.
 
-- `Mr. Claudit run` — full sweep (all 8 agents, 2-5 min)
+- `Mr. Claudit run` — full sweep (all 9 agents, 2-5 min)
 - `Mr. Claudit run --quick` — fast lint + dead code (~30s)
 - `Mr. Claudit run --security` — Shield + Plumber only (1-2 min)
 - `Mr. Claudit run --pre-commit` — staged files gate (15-30s)

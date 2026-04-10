@@ -1,4 +1,4 @@
-# Mr. Claudit 🕵️ v1.1
+# Mr. Claudit 🕵️ v1.2
 
 > **Mr. Claudit** = **Claud**e Code Aud**it** — a play on "Claude" + "Audit." Think of him as your personal code auditor living inside Claude Code, running nine specialist agents to sweep your codebase for problems before they reach production.
 
@@ -31,7 +31,7 @@ Mr. Claudit runs nine specialised agents against your codebase in parallel, then
 ## Scan profiles
 
 ```
-Mr. Claudit run                    # full sweep (default) — all 8 agents
+Mr. Claudit run                    # full sweep (default) — all 9 agents
 Mr. Claudit run --quick            # fast lint + dead code — ~30s
 Mr. Claudit run --security         # Shield + Plumber only — 1-2 min
 Mr. Claudit run --pre-commit       # staged files gate — 15-30s
@@ -286,7 +286,7 @@ mr-claudit/
 │   ├── python/plugin.yml            # Python checks + Django/FastAPI/Flask detection
 │   └── javascript/plugin.yml        # JS/TS checks + React/Next/Express/NestJS detection
 ├── profiles/                        # Scan depth configs
-│   ├── full.yml                     # All 8 agents, deep (default)
+│   ├── full.yml                     # All 9 agents, deep (default)
 │   ├── quick.yml                    # Clean + Shield, shallow (~30s)
 │   ├── security-only.yml            # Shield + Plumber, deep (1-2 min)
 │   └── pre-commit.yml               # Staged files gate (15-30s)
