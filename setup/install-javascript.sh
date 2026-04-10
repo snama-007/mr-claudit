@@ -42,6 +42,11 @@ BLUE='\033[0;34m'
 DIM='\033[2m'
 NC='\033[0m'
 
+# Load shared helpers (portable run_timed wrapper for macOS compatibility)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=./lib.sh
+. "$SCRIPT_DIR/lib.sh"
+
 echo ""
 echo -e "${BLUE}═══════════════════════════════════════════════════${NC}"
 echo -e "${BLUE}  Mr. Claudit — JS/TS Toolchain Installer v1.1${NC}"
@@ -81,7 +86,7 @@ detect_pm() {
     if command -v "$pm" &> /dev/null; then
         # Verify it actually runs (catches broken installs)
         local ver
-        ver=$(timeout 5 "$pm" --version 2>/dev/null | head -1 || echo "")
+        ver=$(run_timed 5 "$pm" --version 2>/dev/null | head -1 || echo "")
         if [ -n "$ver" ]; then
             PKG_MANAGER="$pm"
             PKG_MANAGER_VERSION="$ver"
@@ -230,9 +235,9 @@ for i in "${!TOOLS[@]}"; do
     if $INSTALL_CMD "$tool" >/dev/null 2>&1; then
         # Verify — use PM_RUN for local, direct binary for global
         if [ "$INSTALL_MODE" = "local" ]; then
-            VERSION=$(timeout 5 $PM_RUN "$bin" --version 2>/dev/null | head -1 || echo "installed")
+            VERSION=$(run_timed 5 $PM_RUN "$bin" --version 2>/dev/null | head -1 || echo "installed")
         else
-            VERSION=$(timeout 5 "$bin" --version 2>/dev/null | head -1 || echo "installed")
+            VERSION=$(run_timed 5 "$bin" --version 2>/dev/null | head -1 || echo "installed")
         fi
         echo -e "${GREEN}✓${NC} $VERSION"
     else
