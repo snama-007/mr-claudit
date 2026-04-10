@@ -2,13 +2,14 @@
 name: mr-claudit
 version: "1.1"
 description: >
-  Mr. Claudit is a eight-agent code quality, performance, security, and safety sweep.
+  Mr. Claudit is a nine-agent code quality, performance, security, and safety sweep.
   Trigger whenever the user says "Mr. Claudit run", "run Mr. Claudit", "claudit",
   or asks to clean, optimise, audit, or health-check a file or module.
-  Eight specialised agents run — Mr. Clean (dead code & bloat), Mr. Muscle
+  Nine specialised agents run — Mr. Clean (dead code & bloat), Mr. Muscle
   (performance & memory), Mr. Plumber (connections & external deps), Mr. Shield
   (security vulnerabilities), Mr. Doc (documentation quality), Mr. Detective
   (test coverage gaps), Mr. Mentor (design principles & coding practices),
+  Mr. Bridge (cross-layer BE↔FE contract validation),
   and Mr. Guard (safety watcher who blocks any fix that could break existing
   behaviour and asks the user before proceeding).
   Use proactively on any file the user just finished working on, or when they
@@ -19,7 +20,7 @@ description: >
 
 # Mr. Claudit 🕵️ v1.1
 
-Eight specialised agents sweep the target in one command.
+Nine specialised agents sweep the target in one command.
 
 ## Scan profiles
 
@@ -100,6 +101,7 @@ Do **not** touch any file during this phase — analysis only.
 - `agents/mr-doc.md` — documentation quality, missing/outdated/weak docs
 - `agents/mr-detective.md` — test coverage, dead tests, test quality
 - `agents/mr-mentor.md` — SOLID, DRY, naming, error handling, separation of concerns, design patterns (also read `references/design-patterns.md` for examples)
+- `agents/mr-bridge.md` — cross-layer BE↔FE validation: API contracts, shape matching, orphan detection, error handling gaps, auth flow (only runs when both backend and frontend code exist in scope)
 
 ## Step 4 — Mr. Guard safety gate
 
@@ -119,11 +121,11 @@ stop and ask the user before touching anything.
 ## Execution flow
 
 ```
-┌───────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌─────────┐ ┌─────────────┐ ┌───────────┐
-│ Mr. Clean │ │ Mr. Muscle │ │ Mr. Plumber│ │ Mr. Shield │ │ Mr. Doc │ │Mr. Detective│ │ Mr. Mentor│
-│   🧹      │ │    ⚡      │ │    🔧      │ │    🛡️      │ │   📝    │ │     🔍      │ │    🎓     │
-└─────┬─────┘ └─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └────┬────┘ └──────┬──────┘ └─────┬─────┘
-      └──────────────┴──────────────┴──────────────┴─────────────┴─────────────┴───────────────┘
+┌───────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌─────────┐ ┌─────────────┐ ┌───────────┐ ┌───────────┐
+│ Mr. Clean │ │ Mr. Muscle │ │ Mr. Plumber│ │ Mr. Shield │ │ Mr. Doc │ │Mr. Detective│ │ Mr. Mentor│ │ Mr. Bridge│
+│   🧹      │ │    ⚡      │ │    🔧      │ │    🛡️      │ │   📝    │ │     🔍      │ │    🎓     │ │    🌉     │
+└─────┬─────┘ └─────┬──────┘ └─────┬──────┘ └─────┬──────┘ └────┬────┘ └──────┬──────┘ └─────┬─────┘ └─────┬─────┘
+      └──────────────┴──────────────┴──────────────┴─────────────┴─────────────┴───────────────┴─────────────┘
                                          │  proposed fixes
                                     ┌────▼─────┐
                                     │ Mr. Guard│  ← safety watcher, always on
@@ -205,6 +207,18 @@ stop and ask the user before touching anything.
   [CONCERN]   <file>:<line> — <misplaced responsibility>
   [PATTERN]   <file>:<line> — <pattern misuse>
   ✅ Mr. Mentor: design looks solid
+
+🌉 Mr. Bridge (only when both BE + FE exist in scope)
+  [CONTRACT]  POST /api/users — <endpoint mismatch description>
+              Impact:   <what breaks for users>
+              Fix gain: <what works when fixed>
+              Effort:   🟢 / 🟡 / 🔴
+  [SHAPE]     GET /api/users/:id — <field name/type mismatch>
+  [ORPHAN]    GET /api/legacy/x — <dead endpoint or dead client>
+  [ERROR]     POST /api/orders — <missing error state handling>
+  [AUTH]      GET /api/admin — <auth flow mismatch>
+  [DATA]      GET /api/products — <pagination/sort/filter drift>
+  ✅ Mr. Bridge: backend and frontend are in sync
 
 🛡️ Mr. Guard — Safety Classification
   [🟢 HIGH]     <file>:<line> — <fix description>

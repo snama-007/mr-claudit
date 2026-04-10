@@ -2,9 +2,9 @@
 
 > **Mr. Claudit** = **Claud**e Code Aud**it** — a play on "Claude" + "Audit." Think of him as your personal code auditor living inside Claude Code, running eight specialist agents to sweep your codebase for problems before they reach production.
 
-**Eight-agent code quality, performance, security, and safety sweep for Claude Code.**
+**Nine-agent code quality, performance, security, and safety sweep for Claude Code.**
 
-One command. Eight specialists. Zero regressions.
+One command. Nine specialists. Zero regressions.
 
 ```
 Mr. Claudit run
@@ -14,7 +14,7 @@ Mr. Claudit run
 
 ## What it does
 
-Mr. Claudit runs eight specialised agents against your codebase in parallel, then gates every fix through a safety watcher before anything is touched:
+Mr. Claudit runs nine specialised agents against your codebase in parallel, then gates every fix through a safety watcher before anything is touched:
 
 | Agent | Role | Finds |
 |-------|------|-------|
@@ -25,6 +25,7 @@ Mr. Claudit runs eight specialised agents against your codebase in parallel, the
 | 📝 **Mr. Doc** | Documentation quality | Missing docstrings, outdated docs, tautological comments |
 | 🔍 **Mr. Detective** | Test coverage & quality | Untested functions, dead tests, flaky tests, missing edge cases |
 | 🎓 **Mr. Mentor** | Design principles & practices | SOLID violations, DRY breaches, bad naming, error handling, pattern misuse |
+| 🌉 **Mr. Bridge** | Cross-layer BE↔FE | API contract drift, shape mismatches, orphan endpoints, missing error states |
 | 🛡️ **Mr. Guard** | Safety watcher | Reviews ALL fixes, blocks risky changes, requires human approval |
 
 ## Scan profiles
@@ -43,7 +44,8 @@ Custom profiles supported — see `profiles/`.
 ```
 Phase 0   Load scan profile + language plugin + external toolchain
 Phase 1   External tools run first (ruff, biome, snyk, etc.) — fast, precise
-Phase 2   Seven agents analyze tool output + do Claude reasoning pass — deep, contextual
+Phase 2   Eight agents analyze tool output + do Claude reasoning pass — deep, contextual
+          (Mr. Bridge only runs when both BE + FE code exist in scope)
 Phase 3   Mr. Guard classifies every proposed fix (🟢 safe → 🔴 critical)
 Phase 4   Safe fixes auto-apply; risky fixes wait for your approval
 Phase 5   Tests run; any failure triggers automatic revert of the breaking fix
@@ -275,6 +277,7 @@ mr-claudit/
 │   ├── mr-doc.md                    # 📝 Documentation quality
 │   ├── mr-detective.md              # 🔍 Test coverage & quality
 │   ├── mr-mentor.md                 # 🎓 Design principles & coding practices
+│   ├── mr-bridge.md                 # 🌉 Cross-layer BE↔FE contract validation
 │   └── mr-guard.md                  # 🛡️ Safety watcher & confidence scoring
 ├── toolchains/                      # External tool integration
 │   ├── python.yml                   # ruff, mypy, bandit, vulture, semgrep
@@ -300,8 +303,8 @@ mr-claudit/
 
 ## Supported languages
 
-- **Python** — full coverage across all eight agents + Django, FastAPI, Flask framework detection
-- **JavaScript / TypeScript** — full coverage across all eight agents + React, Next.js, Express, NestJS framework detection
+- **Python** — full coverage across all nine agents + Django, FastAPI, Flask framework detection
+- **JavaScript / TypeScript** — full coverage across all nine agents + React, Next.js, Express, NestJS framework detection
 
 Adding a language: drop a `plugins/<lang>/plugin.yml` + `toolchains/<lang>.yml`. No core changes.
 
