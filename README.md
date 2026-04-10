@@ -1,6 +1,6 @@
 # Mr. Claudit 🕵️ v1.1
 
-> **Mr. Claudit** = **Claud**e Code Aud**it** — a play on "Claude" + "Audit." Think of him as your personal code auditor living inside Claude Code, running eight specialist agents to sweep your codebase for problems before they reach production.
+> **Mr. Claudit** = **Claud**e Code Aud**it** — a play on "Claude" + "Audit." Think of him as your personal code auditor living inside Claude Code, running nine specialist agents to sweep your codebase for problems before they reach production.
 
 **Nine-agent code quality, performance, security, and safety sweep for Claude Code.**
 
@@ -44,7 +44,7 @@ Custom profiles supported — see `profiles/`.
 ```
 Phase 0   Load scan profile + language plugin + external toolchain
 Phase 1   External tools run first (ruff, biome, snyk, etc.) — fast, precise
-Phase 2   Eight agents analyze tool output + do Claude reasoning pass — deep, contextual
+Phase 2   Nine agents analyze tool output + do Claude reasoning pass — deep, contextual
           (Mr. Bridge only runs when both BE + FE code exist in scope)
 Phase 3   Mr. Guard classifies every proposed fix (🟢 safe → 🔴 critical)
 Phase 4   Safe fixes auto-apply; risky fixes wait for your approval

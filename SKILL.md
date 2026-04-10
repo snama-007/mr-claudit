@@ -89,7 +89,7 @@ Supported: **Python**, **JavaScript / TypeScript**. For other languages, apply
 the general principles and note the language in the report header.
 Adding a language = drop a new `plugins/<lang>/plugin.yml` folder.
 
-## Step 3 — Run Phase 1 (analysis, all seven scanners in parallel)
+## Step 3 — Run Phase 1 (analysis, all eight scanners in parallel)
 
 Read each agent file and run the agent's checklist against the target.
 Do **not** touch any file during this phase — analysis only.
