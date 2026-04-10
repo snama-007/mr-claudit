@@ -1,6 +1,6 @@
 ---
 name: mr-claudit
-version: "1.0"
+version: "1.1"
 description: >
   Mr. Claudit is a eight-agent code quality, performance, security, and safety sweep.
   Trigger whenever the user says "Mr. Claudit run", "run Mr. Claudit", "claudit",
@@ -17,9 +17,44 @@ description: >
   Mr. Guard always has veto power — no fix lands without his approval.
 ---
 
-# Mr. Claudit 🕵️ v1.0
+# Mr. Claudit 🕵️ v1.1
 
 Eight specialised agents sweep the target in one command.
+
+## Scan profiles
+
+Select a scan depth. Default is `full`.
+
+- `Mr. Claudit run` — full sweep (all 8 agents, 2-5 min)
+- `Mr. Claudit run --quick` — fast lint + dead code (~30s)
+- `Mr. Claudit run --security` — Shield + Plumber only (1-2 min)
+- `Mr. Claudit run --pre-commit` — staged files gate (15-30s)
+
+See `profiles/` for configuration. Custom profiles supported.
+
+## Step 0 — Environment check (first run only)
+
+On the **very first run** in a new session, check the toolchain environment:
+
+1. Run `bash setup/check-env.sh` silently and capture the output
+2. Show the user a brief summary:
+   - 🟢 FULL COVERAGE — all tools installed, maximum precision
+   - 🟡 GOOD COVERAGE — most tools, works great
+   - 🟠 PARTIAL COVERAGE — some tools, reduced precision for some checks
+   - 🔴 CLAUDE-ONLY MODE — no tools, AI analysis only (still works!)
+3. If tools are missing, tell the user:
+   - `bash setup/install-python.sh` to install Python tools
+   - `bash setup/install-javascript.sh` to install JS/TS tools
+4. Ask: "Want me to install missing tools, or proceed with what we have?"
+5. Cache the result — don't check again in the same session
+
+**Permissions the user should know about:**
+- `pip install` — downloads packages from PyPI (Python Package Index)
+- `npm install -g` — downloads packages from npm registry
+- Internet access required for both
+- No sudo needed — installs to user space
+- Disk space: ~200 MB Python, ~155 MB JS/TS
+- The skill works without any tools — they just add speed and precision
 
 ## Step 1 — Determine scope
 
@@ -32,14 +67,26 @@ The user may specify a target:
   3. `git diff --name-only` to find currently staged/unstaged changes
   4. Fall back to asking the user
 
-## Step 2 — Detect language(s)
+## Step 1.5 — Load scan profile
 
-Identify the primary language(s) in the target files. Read
-`references/language-rules.md` **before** running the agents — it contains
-the language-specific checklists that each agent uses.
+If the user specified a profile flag (`--quick`, `--security`, `--pre-commit`),
+load the matching `profiles/<name>.yml`. Otherwise default to `profiles/full.yml`.
+The profile determines which agents run and at what depth.
+
+## Step 2 — Detect language(s) and load plugins + toolchain
+
+Identify the primary language(s) in the target files.
+
+1. Load `plugins/<language>/plugin.yml` — adds language-specific checks to each agent
+2. Load `toolchains/<language>.yml` — maps external tools (ruff, biome, etc.) to each agent
+3. Read `references/language-rules.md` — language-specific checklists
+
+If an external tool is not installed, the agent falls back to Claude-only analysis.
+Findings from tools get a 🔧 tag; findings from Claude reasoning get a 🤖 tag.
 
 Supported: **Python**, **JavaScript / TypeScript**. For other languages, apply
 the general principles and note the language in the report header.
+Adding a language = drop a new `plugins/<lang>/plugin.yml` folder.
 
 ## Step 3 — Run Phase 1 (analysis, all seven scanners in parallel)
 

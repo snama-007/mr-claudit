@@ -1,0 +1,79 @@
+# Mr. Claudit — JavaScript / TypeScript Toolchain v1.1
+# External tools each agent runs BEFORE Claude analysis.
+# Install: npm install -g @biomejs/biome knip snyk typescript
+
+toolchain: javascript
+detect: ["*.js", "*.ts", "*.jsx", "*.tsx", "package.json", "tsconfig.json"]
+
+agents:
+
+  mr-clean:
+    tools:
+      - name: biome
+        command: "biome lint {target} --reporter json"
+        detects: [unused imports, unused variables, dead code, unreachable code]
+      - name: knip
+        command: "knip --reporter json"
+        detects: [unused files, unused exports, unused dependencies, unlisted deps]
+    fallback: "Claude analysis only (tools not installed)"
+
+  mr-muscle:
+    tools:
+      - name: biome
+        command: "biome lint {target} --reporter json"
+        detects: [perf anti-patterns, unnecessary re-renders]
+    note: "N+1 queries, memory leaks, bundle bloat, React perf require Claude reasoning"
+
+  mr-plumber:
+    tools:
+      - name: biome
+        command: "biome lint {target} --reporter json"
+        detects: [unsafe env access, missing error boundaries]
+    note: "Connection health, timeout configs, secrets leakage require Claude reasoning"
+
+  mr-shield:
+    tools:
+      - name: snyk
+        command: "snyk test --json"
+        detects: [dependency CVEs, known vulnerabilities, license issues]
+      - name: npm-audit
+        command: "npm audit --json"
+        detects: [dependency vulnerabilities, outdated packages with CVEs]
+      - name: semgrep
+        command: "semgrep scan --config auto {target} --json"
+        detects: [XSS, prototype pollution, injection, insecure regex]
+    note: "Auth logic, business-logic vulns, CSRF patterns require Claude reasoning"
+
+  mr-doc:
+    tools:
+      - name: tsc
+        command: "tsc --noEmit --pretty 2>&1 | head -50"
+        detects: [type errors that indicate missing/wrong JSDoc]
+    note: "Doc quality, README accuracy, API doc completeness require Claude reasoning"
+
+  mr-detective:
+    tools:
+      - name: jest
+        command: "npx jest --listTests 2>/dev/null | head -50"
+        detects: [test discovery, test file mapping]
+      - name: vitest
+        command: "npx vitest list 2>/dev/null | head -50"
+        detects: [test discovery for vitest projects]
+    note: "Flaky tests, test quality, coverage gaps, missing edge cases require Claude reasoning"
+
+  mr-mentor:
+    tools:
+      - name: biome
+        command: "biome lint {target} --reporter json"
+        detects: [complexity, naming, simplifiable patterns]
+      - name: tsc
+        command: "tsc --noEmit --strict 2>&1 | head -50"
+        detects: [type safety violations, any-type usage]
+    note: "SOLID, DRY, design patterns, separation of concerns require Claude reasoning"
+
+# How agents use tools:
+# 1. Run tool command → capture JSON/text output
+# 2. Parse findings into standard format
+# 3. Claude analyzes tool output + does its own reasoning pass
+# 4. Merge results (tool findings get 🔧 tag, Claude findings get 🤖 tag)
+# 5. Deduplicate — if tool and Claude find same issue, keep tool version (has line numbers)
