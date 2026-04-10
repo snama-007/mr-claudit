@@ -106,7 +106,20 @@ if [ -f "package.json" ]; then
     echo -e "  ${GREEN}✓${NC} package.json found — will install as devDependencies"
     INSTALL_MODE="local"
 else
-    echo -e "  ${YELLOW}⚠${NC} No package.json — will install globally (-g)"
+    echo -e "  ${YELLOW}⚠${NC} No package.json — will install globally"
+
+    # Fix EACCES: set up user-level npm prefix if global dir isn't writable
+    NPM_GLOBAL_DIR=$(npm prefix -g 2>/dev/null)/lib/node_modules
+    if [ ! -w "$NPM_GLOBAL_DIR" ] 2>/dev/null; then
+        USER_NPM_PREFIX="${HOME}/.npm-global"
+        echo -e "  ${YELLOW}⚠${NC} Global npm dir not writable — using ${USER_NPM_PREFIX}"
+        mkdir -p "$USER_NPM_PREFIX"
+        npm config set prefix "$USER_NPM_PREFIX"
+        export PATH="$USER_NPM_PREFIX/bin:$PATH"
+        echo ""
+        echo -e "  ${YELLOW}NOTE:${NC} Add this to your shell profile (~/.bashrc or ~/.zshrc):"
+        echo -e "    export PATH=\"$USER_NPM_PREFIX/bin:\$PATH\""
+    fi
 fi
 echo ""
 

@@ -17,6 +17,10 @@ BLUE='\033[0;34m'
 DIM='\033[2m'
 NC='\033[0m'
 
+# Ensure user-level installs are discoverable
+[ -d "$HOME/.npm-global/bin" ] && export PATH="$HOME/.npm-global/bin:$PATH"
+[ -d "$HOME/.local/bin" ] && export PATH="$HOME/.local/bin:$PATH"
+
 echo ""
 echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
 echo -e "${BLUE}  Mr. Claudit 🕵️ — Environment Diagnostic v1.1${NC}"
