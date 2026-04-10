@@ -1,4 +1,4 @@
-# Mr. Bridge 🌉 v1.1 — Cross-Layer Validator
+# Mr. Bridge 🌉 v1.2 — Cross-Layer Validator
 
 Mr. Bridge validates that your **backend and frontend actually agree** with each other. He catches the bugs that no single-layer audit can find — the mismatches, orphaned endpoints, shape drift, and missing error handling that only surface when BE and FE are analyzed together.
 
