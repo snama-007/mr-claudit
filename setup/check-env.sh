@@ -17,9 +17,13 @@ BLUE='\033[0;34m'
 DIM='\033[2m'
 NC='\033[0m'
 
-# Ensure user-level installs are discoverable
+# Ensure user-level installs are discoverable (npm, pnpm, yarn, pipx)
 [ -d "$HOME/.npm-global/bin" ] && export PATH="$HOME/.npm-global/bin:$PATH"
 [ -d "$HOME/.local/bin" ] && export PATH="$HOME/.local/bin:$PATH"
+[ -d "$HOME/.local/share/pnpm" ] && export PATH="$HOME/.local/share/pnpm:$PATH"
+[ -d "$HOME/Library/pnpm" ] && export PATH="$HOME/Library/pnpm:$PATH"
+[ -d "$HOME/.yarn/bin" ] && export PATH="$HOME/.yarn/bin:$PATH"
+[ -d "$HOME/.config/yarn/global/node_modules/.bin" ] && export PATH="$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 
 echo ""
 echo -e "${BLUE}═══════════════════════════════════════════════════════════════${NC}"
@@ -57,9 +61,48 @@ fi
 
 echo -n "  npm          "
 if command -v npm &> /dev/null; then
-    echo -e "${GREEN}✓${NC} $(npm --version 2>&1)"
+    NPM_V=$(timeout 5 npm --version 2>/dev/null | head -1 || echo "")
+    if [ -n "$NPM_V" ]; then
+        echo -e "${GREEN}✓${NC} $NPM_V"
+    else
+        echo -e "${YELLOW}⚠${NC} found but not working"
+    fi
 else
     echo -e "${RED}✗${NC} not found"
+fi
+
+echo -n "  pnpm         "
+if command -v pnpm &> /dev/null; then
+    PNPM_V=$(timeout 5 pnpm --version 2>/dev/null | head -1 || echo "")
+    if [ -n "$PNPM_V" ]; then
+        echo -e "${GREEN}✓${NC} $PNPM_V"
+    else
+        echo -e "${YELLOW}⚠${NC} found but not working"
+    fi
+else
+    echo -e "${DIM}○${NC} not installed ${DIM}(optional)${NC}"
+fi
+
+echo -n "  yarn         "
+if command -v yarn &> /dev/null; then
+    YARN_V=$(timeout 5 yarn --version 2>/dev/null | head -1 || echo "")
+    if [ -n "$YARN_V" ]; then
+        echo -e "${GREEN}✓${NC} $YARN_V"
+    else
+        echo -e "${YELLOW}⚠${NC} found but not working"
+    fi
+else
+    echo -e "${DIM}○${NC} not installed ${DIM}(optional)${NC}"
+fi
+
+# Pick the preferred package manager for JS tool checks later
+PREFERRED_PM=""
+if command -v pnpm &> /dev/null && timeout 5 pnpm --version &> /dev/null 2>&1; then
+    PREFERRED_PM="pnpm"
+elif command -v yarn &> /dev/null && timeout 5 yarn --version &> /dev/null 2>&1; then
+    PREFERRED_PM="yarn"
+elif command -v npm &> /dev/null && timeout 5 npm --version &> /dev/null 2>&1; then
+    PREFERRED_PM="npm"
 fi
 
 echo ""
@@ -118,20 +161,51 @@ check_tool_npm() {
 
     printf "  %-12s " "$name"
 
-    # Check global first (5s timeout — catches wrappers like snyk that hang downloading)
+    # 1. Check global/PATH first (5s timeout — catches wrappers like snyk that hang downloading)
     if command -v "$cmd" &> /dev/null; then
-        VERSION=$(timeout 5 $cmd --version 2>/dev/null | head -1 || echo "")
+        VERSION=$(timeout 5 "$cmd" --version 2>/dev/null | head -1 || echo "")
         if [ -n "$VERSION" ]; then
             printf "${GREEN}✓ %-10s${NC} %-30s %s\n" "$VERSION" "$agents" ""
+            return
         else
             printf "${YELLOW}⚠ broken${NC}    %-30s ${DIM}wrapper exists but binary failed${NC}\n" "$agents"
+            return
         fi
-    elif timeout 10 npx "$cmd" --version &> /dev/null 2>&1; then
-        VERSION=$(timeout 10 npx "$cmd" --version 2>/dev/null | head -1 || echo "ok")
-        printf "${GREEN}✓ %-10s${NC} %-30s ${DIM}(npx)${NC}\n" "$VERSION" "$agents"
-    else
-        printf "${RED}✗ missing${NC}    %-30s ${DIM}%s${NC}\n" "$agents" "$fallback"
     fi
+
+    # 2. Check project-local node_modules/.bin
+    if [ -x "node_modules/.bin/$cmd" ]; then
+        VERSION=$(timeout 5 "node_modules/.bin/$cmd" --version 2>/dev/null | head -1 || echo "ok")
+        printf "${GREEN}✓ %-10s${NC} %-30s ${DIM}(local)${NC}\n" "$VERSION" "$agents"
+        return
+    fi
+
+    # 3. Fall back to package-manager runner (pnpm exec / yarn / npx)
+    case "$PREFERRED_PM" in
+        pnpm)
+            if timeout 10 pnpm exec "$cmd" --version &> /dev/null 2>&1; then
+                VERSION=$(timeout 10 pnpm exec "$cmd" --version 2>/dev/null | head -1 || echo "ok")
+                printf "${GREEN}✓ %-10s${NC} %-30s ${DIM}(pnpm exec)${NC}\n" "$VERSION" "$agents"
+                return
+            fi
+            ;;
+        yarn)
+            if timeout 10 yarn "$cmd" --version &> /dev/null 2>&1; then
+                VERSION=$(timeout 10 yarn "$cmd" --version 2>/dev/null | head -1 || echo "ok")
+                printf "${GREEN}✓ %-10s${NC} %-30s ${DIM}(yarn)${NC}\n" "$VERSION" "$agents"
+                return
+            fi
+            ;;
+        npm)
+            if timeout 10 npx --no-install "$cmd" --version &> /dev/null 2>&1; then
+                VERSION=$(timeout 10 npx --no-install "$cmd" --version 2>/dev/null | head -1 || echo "ok")
+                printf "${GREEN}✓ %-10s${NC} %-30s ${DIM}(npx)${NC}\n" "$VERSION" "$agents"
+                return
+            fi
+            ;;
+    esac
+
+    printf "${RED}✗ missing${NC}    %-30s ${DIM}%s${NC}\n" "$agents" "$fallback"
 }
 
 check_tool_npm "biome"      "biome"  "Clean,Muscle,Plumber,Mentor"  "Claude-only lint"
@@ -156,7 +230,16 @@ for cmd in ruff mypy bandit vulture semgrep pytest coverage; do
 done
 
 for cmd in biome knip snyk tsc; do
+    # Count as installed if available via: global PATH, local node_modules, or pm-runner
     if command -v "$cmd" &> /dev/null && timeout 5 "$cmd" --version &> /dev/null 2>&1; then
+        ((JS_INSTALLED++))
+    elif [ -x "node_modules/.bin/$cmd" ] && timeout 5 "node_modules/.bin/$cmd" --version &> /dev/null 2>&1; then
+        ((JS_INSTALLED++))
+    elif [ "$PREFERRED_PM" = "pnpm" ] && timeout 10 pnpm exec "$cmd" --version &> /dev/null 2>&1; then
+        ((JS_INSTALLED++))
+    elif [ "$PREFERRED_PM" = "yarn" ] && timeout 10 yarn "$cmd" --version &> /dev/null 2>&1; then
+        ((JS_INSTALLED++))
+    elif [ "$PREFERRED_PM" = "npm" ] && timeout 10 npx --no-install "$cmd" --version &> /dev/null 2>&1; then
         ((JS_INSTALLED++))
     fi
 done

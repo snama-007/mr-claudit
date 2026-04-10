@@ -319,8 +319,17 @@ pip install ruff mypy bandit vulture semgrep
 
 **JavaScript / TypeScript:**
 ```bash
+# pnpm (recommended — faster, works even when npm is broken)
+pnpm add -g @biomejs/biome knip snyk typescript
+
+# or yarn
+yarn global add @biomejs/biome knip snyk typescript
+
+# or npm
 npm install -g @biomejs/biome knip snyk typescript
 ```
+
+The `setup/install-javascript.sh` installer auto-detects your package manager and picks **pnpm > yarn > npm**. If a project lockfile exists, it matches the lockfile's manager — so Vite/Next/Nuxt projects using pnpm will install cleanly even on machines where npm is broken.
 
 Tools run first (fast, line-level), then Claude adds deep contextual analysis on top.
 
