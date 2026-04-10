@@ -24,6 +24,8 @@ agents:
     enabled: false
   mr-mentor:
     enabled: false
+  mr-bridge:
+    enabled: false        # cross-layer analysis is too slow for the 30s quick profile
 
 guard:
   enabled: true           # always on — non-negotiable

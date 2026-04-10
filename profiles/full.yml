@@ -1,10 +1,10 @@
 # Mr. Claudit — Full Scan Profile (DEFAULT)
-# All eight agents, full depth. ~2-5 minutes depending on codebase size.
+# All nine agents, full depth. ~2-5 minutes depending on codebase size.
 # Usage: "Mr. Claudit run" (default) or "Mr. Claudit run --full"
 
 profile: full
 display_name: "Full Sweep"
-description: "All eight agents, full depth, tool + AI analysis."
+description: "All nine agents, full depth, tool + AI analysis."
 estimated_time: "2-5 minutes"
 
 agents:
@@ -29,6 +29,10 @@ agents:
   mr-mentor:
     enabled: true
     depth: deep
+  mr-bridge:
+    enabled: true
+    depth: deep
+    activation: conditional   # only runs when both BE and FE code exist in scope
 
 guard:
   enabled: true
