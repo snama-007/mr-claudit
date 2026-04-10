@@ -1,0 +1,170 @@
+# Mr. Claudit — JavaScript / TypeScript Language Plugin v1.1
+# Drop-in language support. Add a new language by creating plugins/<lang>/plugin.yml
+
+plugin: javascript
+version: "1.1"
+display_name: "JavaScript / TypeScript"
+file_patterns: ["*.js", "*.ts", "*.jsx", "*.tsx", "*.mjs", "*.cjs"]
+config_files: ["package.json", "tsconfig.json", ".eslintrc*", "biome.json", "vite.config.*", "next.config.*"]
+
+# Language-specific checks each agent should add to their sweep
+agent_extensions:
+
+  mr-clean:
+    checks:
+      - id: JS-CLEAN-001
+        name: "Unused exports"
+        description: "Exported function/class not imported anywhere in the project"
+      - id: JS-CLEAN-002
+        name: "Dead feature flags"
+        description: "Feature flag checks where the flag is always true/false"
+      - id: JS-CLEAN-003
+        name: "Console.log left in production"
+        description: "Debug logging that should be removed or use proper logger"
+      - id: JS-CLEAN-004
+        name: "Commented-out code blocks"
+        description: "Large commented code — delete it, git remembers"
+
+  mr-muscle:
+    checks:
+      - id: JS-PERF-001
+        name: "Missing React.memo / useMemo"
+        description: "Expensive component re-renders on every parent render"
+      - id: JS-PERF-002
+        name: "useEffect missing cleanup"
+        description: "Subscriptions/timers not cleaned up — memory leak"
+      - id: JS-PERF-003
+        name: "Bundle importing full library"
+        description: "import _ from 'lodash' instead of import debounce from 'lodash/debounce'"
+      - id: JS-PERF-004
+        name: "Synchronous heavy computation"
+        description: "CPU work blocking event loop — use Web Workers or chunking"
+      - id: JS-PERF-005
+        name: "DOM thrashing"
+        description: "Read-write-read-write layout — batch reads then writes"
+
+  mr-plumber:
+    checks:
+      - id: JS-CONN-001
+        name: "Missing error handler on fetch"
+        description: "fetch() without .catch() or try-catch — silent network failures"
+      - id: JS-CONN-002
+        name: "No request timeout"
+        description: "API calls without AbortController timeout"
+      - id: JS-CONN-003
+        name: "Hardcoded API URLs"
+        description: "API base URLs in source — use environment variables"
+      - id: JS-CONN-004
+        name: "Missing retry logic"
+        description: "Network calls without retry on transient failures (429, 503)"
+
+  mr-shield:
+    checks:
+      - id: JS-SEC-001
+        name: "innerHTML / dangerouslySetInnerHTML"
+        description: "XSS vector — sanitize with DOMPurify or use textContent"
+      - id: JS-SEC-002
+        name: "Prototype pollution"
+        description: "Object.assign or spread from untrusted source"
+      - id: JS-SEC-003
+        name: "Exposed API keys in client bundle"
+        description: "Secret keys in frontend code — use server-side proxy"
+      - id: JS-SEC-004
+        name: "Missing CORS configuration"
+        description: "Wildcard CORS or no CORS headers on API"
+      - id: JS-SEC-005
+        name: "Regex DoS (ReDoS)"
+        description: "Catastrophic backtracking regex on user input"
+      - id: JS-SEC-006
+        name: "eval() / new Function()"
+        description: "Code injection — find alternatives"
+
+  mr-doc:
+    checks:
+      - id: JS-DOC-001
+        name: "Missing JSDoc on public API"
+        description: "Exported function without JSDoc or TypeScript description"
+      - id: JS-DOC-002
+        name: "Missing prop types / interface"
+        description: "React component props without TypeScript interface"
+      - id: JS-DOC-003
+        name: "Outdated README examples"
+        description: "Code examples in README don't match actual API"
+      - id: JS-DOC-004
+        name: "Missing error documentation"
+        description: "Functions that throw without @throws documentation"
+
+  mr-detective:
+    checks:
+      - id: JS-TEST-001
+        name: "Untested exported function"
+        description: "Public function has no test file or test case"
+      - id: JS-TEST-002
+        name: "Snapshot test as only coverage"
+        description: "Component tested only via snapshot — no behavior tests"
+      - id: JS-TEST-003
+        name: "Missing async error test"
+        description: "Async function tested for success but not rejection"
+      - id: JS-TEST-004
+        name: "Test depends on execution order"
+        description: "Tests fail when run in isolation — hidden shared state"
+
+  mr-mentor:
+    checks:
+      - id: JS-DESIGN-001
+        name: "God component"
+        description: "React component >200 lines — split into subcomponents"
+      - id: JS-DESIGN-002
+        name: "Prop drilling >3 levels"
+        description: "Data passed through 3+ components — use context or state management"
+      - id: JS-DESIGN-003
+        name: "Mixed concerns in component"
+        description: "Data fetching + business logic + UI in one component"
+      - id: JS-DESIGN-004
+        name: "Any type abuse"
+        description: "TypeScript any used to bypass type checking — define proper types"
+      - id: JS-DESIGN-005
+        name: "Callback hell"
+        description: "Nested callbacks >3 levels — refactor to async/await"
+
+# Frameworks the plugin understands
+# Detection rules:
+#   detect_files     — any of these paths (glob) exist in project root
+#   detect_packages  — any of these package names appear in
+#                      package.json dependencies / devDependencies
+frameworks:
+  - name: React
+    detect_files: []
+    detect_packages: ["react"]
+    extra_checks:
+      - "missing key prop on list renders"
+      - "state mutation in place"
+      - "stale closure in useEffect deps"
+  - name: Next.js
+    detect_files: ["next.config.js", "next.config.mjs", "next.config.ts"]
+    detect_packages: ["next"]
+    extra_checks:
+      - "client/server component misuse"
+      - "missing metadata export"
+      - "blocking data fetch in server component"
+  - name: Express
+    detect_files: []
+    detect_packages: ["express"]
+    extra_checks:
+      - "missing helmet middleware"
+      - "no rate limiting"
+      - "sync error handler swallows errors"
+  - name: NestJS
+    detect_files: []
+    detect_packages: ["@nestjs/core"]
+    extra_checks:
+      - "missing guards on protected routes"
+      - "circular dependency between modules"
+      - "missing DTO validation"
+  - name: Vite
+    detect_files: ["vite.config.js", "vite.config.ts", "vite.config.mjs"]
+    detect_packages: ["vite"]
+    extra_checks:
+      - "env vars not prefixed with VITE_"
+      - "missing build.target for legacy browsers"
+      - "public/ assets referenced with absolute paths"

@@ -1,0 +1,76 @@
+# Mr. Claudit — Python Toolchain v1.1
+# External tools each agent runs BEFORE Claude analysis.
+# Install: pip install ruff mypy bandit vulture semgrep
+
+toolchain: python
+detect: ["*.py", "pyproject.toml", "setup.py", "requirements.txt"]
+
+agents:
+
+  mr-clean:
+    tools:
+      - name: ruff
+        command: "ruff check {target} --select F401,F841,E711,W291 --output-format json"
+        detects: [unused imports, unused variables, dead code, trailing whitespace]
+      - name: vulture
+        command: "vulture {target} --min-confidence 80"
+        detects: [dead code, unused functions, unused classes]
+    fallback: "Claude analysis only (tools not installed)"
+
+  mr-muscle:
+    tools:
+      - name: ruff
+        command: "ruff check {target} --select PERF,C4 --output-format json"
+        detects: [unnecessary list copies, slow comprehensions, perf anti-patterns]
+    note: "Memory leaks and algorithmic complexity require Claude reasoning — no tool covers this"
+
+  mr-plumber:
+    tools:
+      - name: bandit
+        command: "bandit -r {target} -f json -s B101"
+        detects: [hardcoded passwords, exec/eval calls, weak crypto]
+      - name: ruff
+        command: "ruff check {target} --select S --output-format json"
+        detects: [secrets in code, insecure function calls]
+    note: "Connection health (DB/Redis/HTTP timeouts) requires Claude reasoning"
+
+  mr-shield:
+    tools:
+      - name: bandit
+        command: "bandit -r {target} -f json -ll"
+        detects: [injection, insecure deserialization, weak hashing, command injection]
+      - name: semgrep
+        command: "semgrep scan --config auto {target} --json"
+        detects: [OWASP top 10, framework-specific vulns, tainted data flow]
+    note: "Auth/authz logic and business-logic vulns require Claude reasoning"
+
+  mr-doc:
+    tools:
+      - name: ruff
+        command: "ruff check {target} --select D --output-format json"
+        detects: [missing docstrings, malformed docstrings, pydocstyle violations]
+    note: "Doc quality, accuracy, outdated docs require Claude reasoning"
+
+  mr-detective:
+    tools:
+      - name: pytest
+        command: "pytest --co -q {target} 2>/dev/null | head -50"
+        detects: [test discovery, test count]
+      - name: coverage
+        command: "coverage json -o /tmp/cov.json && cat /tmp/cov.json"
+        detects: [line coverage, branch coverage, uncovered functions]
+    note: "Flaky tests, test quality, and missing edge cases require Claude reasoning"
+
+  mr-mentor:
+    tools:
+      - name: ruff
+        command: "ruff check {target} --select N,C90,SIM --output-format json"
+        detects: [naming conventions, cyclomatic complexity, simplifiable code]
+    note: "SOLID, DRY, design patterns, separation of concerns require Claude reasoning"
+
+# How agents use tools:
+# 1. Run tool command → capture JSON/text output
+# 2. Parse findings into standard format
+# 3. Claude analyzes tool output + does its own reasoning pass
+# 4. Merge results (tool findings get 🔧 tag, Claude findings get 🤖 tag)
+# 5. Deduplicate — if tool and Claude find same issue, keep tool version (has line numbers)

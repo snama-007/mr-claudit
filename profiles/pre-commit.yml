@@ -1,0 +1,43 @@
+# Mr. Claudit — Pre-Commit Scan Profile
+# Runs on staged files only. Gate before every commit. ~15-30 seconds.
+# Usage: "Mr. Claudit run --pre-commit" or add to git pre-commit hook
+
+profile: pre-commit
+display_name: "Pre-Commit Gate"
+description: "Fast gate on staged files. Blocks secrets, dead imports, type errors."
+estimated_time: "15-30 seconds"
+
+# Only scan files in git staging area
+scope: "git diff --cached --name-only"
+
+agents:
+  mr-clean:
+    enabled: true
+    depth: shallow        # imports + obvious dead code only
+  mr-muscle:
+    enabled: false
+  mr-plumber:
+    enabled: true
+    depth: shallow        # secrets scan only — no connection audit
+    focus: [secrets]
+  mr-shield:
+    enabled: true
+    depth: shallow        # injection + hardcoded secrets only
+    focus: [injection, secrets]
+  mr-doc:
+    enabled: false
+  mr-detective:
+    enabled: false
+  mr-mentor:
+    enabled: true
+    depth: shallow        # naming + obvious violations only
+    focus: [naming, complexity]
+
+guard:
+  enabled: true
+  auto_apply_threshold: "HIGH"
+  block_commit_on: ["CRITICAL"]   # block git commit if any 🔴 CRITICAL found
+
+toolchain:
+  use_external_tools: true
+  claude_reasoning: minimal        # speed over depth for pre-commit

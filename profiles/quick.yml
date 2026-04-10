@@ -1,0 +1,34 @@
+# Mr. Claudit — Quick Scan Profile
+# Fast sweep: lint + dead code + obvious security. ~30 seconds.
+# Usage: "Mr. Claudit run --quick" or "quick claudit sweep"
+
+profile: quick
+display_name: "Quick Sweep"
+description: "Fast lint and dead code pass. No deep analysis."
+estimated_time: "30 seconds"
+
+agents:
+  mr-clean:
+    enabled: true
+    depth: shallow        # imports + unused vars only, skip deep dead code analysis
+  mr-muscle:
+    enabled: false
+  mr-plumber:
+    enabled: false
+  mr-shield:
+    enabled: true
+    depth: shallow        # known CVEs + obvious injection only, skip logic analysis
+  mr-doc:
+    enabled: false
+  mr-detective:
+    enabled: false
+  mr-mentor:
+    enabled: false
+
+guard:
+  enabled: true           # always on — non-negotiable
+  auto_apply_threshold: "HIGH"   # only auto-apply 🟢 HIGH confidence fixes
+
+toolchain:
+  use_external_tools: true      # run ruff/biome for speed
+  claude_reasoning: minimal     # minimal AI pass — just validate tool output

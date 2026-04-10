@@ -1,0 +1,35 @@
+# Mr. Claudit — Security-Only Scan Profile
+# Shield + Plumber only. Focused security audit. ~1-2 minutes.
+# Usage: "Mr. Claudit run --security" or "security audit this"
+
+profile: security-only
+display_name: "Security Audit"
+description: "Focused security and secrets scan. Shield + Plumber only."
+estimated_time: "1-2 minutes"
+
+agents:
+  mr-clean:
+    enabled: false
+  mr-muscle:
+    enabled: false
+  mr-plumber:
+    enabled: true
+    depth: deep           # full secrets scan, connection audit
+  mr-shield:
+    enabled: true
+    depth: deep           # full OWASP, CVE, injection, auth scan
+  mr-doc:
+    enabled: false
+  mr-detective:
+    enabled: false
+  mr-mentor:
+    enabled: false
+
+guard:
+  enabled: true
+  auto_apply_threshold: "NONE"    # ALL security fixes need human review — no auto-apply
+  security_mode: true              # extra cautious — every fix is 🟠 LOW minimum
+
+toolchain:
+  use_external_tools: true         # run bandit/semgrep/snyk
+  claude_reasoning: full           # full AI pass for logic-level vulns
