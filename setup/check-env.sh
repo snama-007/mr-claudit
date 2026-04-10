@@ -80,8 +80,13 @@ check_tool() {
 
     printf "  %-12s " "$name"
     if command -v "$cmd" &> /dev/null; then
-        VERSION=$($cmd --version 2>/dev/null | head -1 | awk '{print $NF}' || echo "ok")
-        printf "${GREEN}✓ %-10s${NC} %-30s %s\n" "$VERSION" "$agents" ""
+        # Verify the tool actually runs (5s timeout — catches wrappers that hang)
+        VERSION=$(timeout 5 $cmd --version 2>/dev/null | head -1 | awk '{print $NF}' || echo "")
+        if [ -n "$VERSION" ]; then
+            printf "${GREEN}✓ %-10s${NC} %-30s %s\n" "$VERSION" "$agents" ""
+        else
+            printf "${YELLOW}⚠ broken${NC}    %-30s ${DIM}found but not working${NC}\n" "$agents"
+        fi
     else
         printf "${RED}✗ missing${NC}    %-30s ${DIM}%s${NC}\n" "$agents" "$fallback"
     fi
@@ -113,12 +118,16 @@ check_tool_npm() {
 
     printf "  %-12s " "$name"
 
-    # Check global first, then npx
+    # Check global first (5s timeout — catches wrappers like snyk that hang downloading)
     if command -v "$cmd" &> /dev/null; then
-        VERSION=$($cmd --version 2>/dev/null | head -1 || echo "ok")
-        printf "${GREEN}✓ %-10s${NC} %-30s %s\n" "$VERSION" "$agents" ""
-    elif npx "$cmd" --version &> /dev/null 2>&1; then
-        VERSION=$(npx "$cmd" --version 2>/dev/null | head -1 || echo "ok")
+        VERSION=$(timeout 5 $cmd --version 2>/dev/null | head -1 || echo "")
+        if [ -n "$VERSION" ]; then
+            printf "${GREEN}✓ %-10s${NC} %-30s %s\n" "$VERSION" "$agents" ""
+        else
+            printf "${YELLOW}⚠ broken${NC}    %-30s ${DIM}wrapper exists but binary failed${NC}\n" "$agents"
+        fi
+    elif timeout 10 npx "$cmd" --version &> /dev/null 2>&1; then
+        VERSION=$(timeout 10 npx "$cmd" --version 2>/dev/null | head -1 || echo "ok")
         printf "${GREEN}✓ %-10s${NC} %-30s ${DIM}(npx)${NC}\n" "$VERSION" "$agents"
     else
         printf "${RED}✗ missing${NC}    %-30s ${DIM}%s${NC}\n" "$agents" "$fallback"
@@ -141,11 +150,13 @@ JS_INSTALLED=0
 JS_TOTAL=4
 
 for cmd in ruff mypy bandit vulture semgrep pytest coverage; do
-    command -v "$cmd" &> /dev/null && ((PY_INSTALLED++))
+    if command -v "$cmd" &> /dev/null && timeout 5 "$cmd" --version &> /dev/null 2>&1; then
+        ((PY_INSTALLED++))
+    fi
 done
 
 for cmd in biome knip snyk tsc; do
-    if command -v "$cmd" &> /dev/null || npx "$cmd" --version &> /dev/null 2>&1; then
+    if command -v "$cmd" &> /dev/null && timeout 5 "$cmd" --version &> /dev/null 2>&1; then
         ((JS_INSTALLED++))
     fi
 done
