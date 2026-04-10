@@ -195,6 +195,32 @@ if command -v python3 &> /dev/null && python3 -c "import yaml" 2>/dev/null; then
     done
 fi
 
+# Conditional wiring check — if an agent file exists, it must be wired into
+# SKILL.md AND into at least one profile (otherwise the orchestrator has no
+# way to invoke it). This catches the class of bug where an agent is added
+# but forgotten in every profile.
+check_agent_wired() {
+    local agent=$1                    # e.g. mr-bridge
+    local required_profile=$2         # profile that MUST include it, e.g. profiles/full.yml
+    local file="agents/${agent}.md"
+
+    [ -f "$file" ] || return 0        # agent doesn't exist on this branch — nothing to check
+
+    if grep -q "$agent" SKILL.md 2>/dev/null; then
+        pass "$agent referenced in SKILL.md"
+    else
+        fail "$agent referenced in SKILL.md" "agents/${agent}.md exists but SKILL.md does not mention it"
+    fi
+
+    if grep -q "$agent" "$required_profile" 2>/dev/null; then
+        pass "$agent wired into $required_profile"
+    else
+        fail "$agent wired into $required_profile" "agent file exists but no profile enables it"
+    fi
+}
+
+check_agent_wired "mr-bridge" "profiles/full.yml"
+
 # ─────────────────────────────────────────────────────────────
 # LAYER 2: Python fixture (ruff, bandit, vulture)
 # ─────────────────────────────────────────────────────────────
