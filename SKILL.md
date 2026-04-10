@@ -32,6 +32,30 @@ Select a scan depth. Default is `full`.
 
 See `profiles/` for configuration. Custom profiles supported.
 
+## Step 0 — Environment check (first run only)
+
+On the **very first run** in a new session, check the toolchain environment:
+
+1. Run `bash setup/check-env.sh` silently and capture the output
+2. Show the user a brief summary:
+   - 🟢 FULL COVERAGE — all tools installed, maximum precision
+   - 🟡 GOOD COVERAGE — most tools, works great
+   - 🟠 PARTIAL COVERAGE — some tools, reduced precision for some checks
+   - 🔴 CLAUDE-ONLY MODE — no tools, AI analysis only (still works!)
+3. If tools are missing, tell the user:
+   - `bash setup/install-python.sh` to install Python tools
+   - `bash setup/install-javascript.sh` to install JS/TS tools
+4. Ask: "Want me to install missing tools, or proceed with what we have?"
+5. Cache the result — don't check again in the same session
+
+**Permissions the user should know about:**
+- `pip install` — downloads packages from PyPI (Python Package Index)
+- `npm install -g` — downloads packages from npm registry
+- Internet access required for both
+- No sudo needed — installs to user space
+- Disk space: ~200 MB Python, ~155 MB JS/TS
+- The skill works without any tools — they just add speed and precision
+
 ## Step 1 — Determine scope
 
 The user may specify a target:

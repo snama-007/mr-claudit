@@ -61,12 +61,40 @@ Mr. Guard uses a four-level confidence system:
 
 ---
 
+## First run — environment check
+
+On first run, Mr. Claudit checks your environment and shows what's available:
+
+```
+bash setup/check-env.sh
+```
+
+```
+  Toolchain coverage: 8/11 tools installed
+
+  🟡 GOOD COVERAGE — most tools installed
+     Mr. Claudit works great. Missing tools fall back to Claude-only.
+
+  To install Python tools:  bash setup/install-python.sh
+  To install JS/TS tools:   bash setup/install-javascript.sh
+```
+
+**No tools? No problem.** Mr. Claudit works in Claude-only mode — external tools just add speed and precision on top.
+
+**What the install scripts do:**
+- Download open-source linters/scanners from PyPI / npm
+- Install to user space (no sudo needed)
+- ~200 MB for Python tools, ~155 MB for JS/TS tools
+- Internet access required during install
+
+---
+
 ## Installation
 
 ### Claude Code (one command)
 
 ```bash
-claude install-skill https://github.com/YOUR_USERNAME/mr-claudit
+claude install-skill https://github.com/snama-007/mr-claudit
 ```
 
 ### Manual installation
@@ -259,6 +287,10 @@ mr-claudit/
 │   ├── quick.yml                    # Clean + Shield, shallow (~30s)
 │   ├── security-only.yml            # Shield + Plumber, deep (1-2 min)
 │   └── pre-commit.yml               # Staged files gate (15-30s)
+├── setup/                           # Installation & diagnostics
+│   ├── check-env.sh                 # Environment diagnostic (read-only)
+│   ├── install-python.sh            # Python toolchain installer
+│   └── install-javascript.sh        # JS/TS toolchain installer
 └── references/
     ├── language-rules.md            # Python & JS/TS-specific checklists for all agents
     └── design-patterns.md           # Good/bad examples for SOLID, DRY, naming, patterns
