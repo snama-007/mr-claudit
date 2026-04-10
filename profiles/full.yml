@@ -1,0 +1,39 @@
+# Mr. Claudit — Full Scan Profile (DEFAULT)
+# All eight agents, full depth. ~2-5 minutes depending on codebase size.
+# Usage: "Mr. Claudit run" (default) or "Mr. Claudit run --full"
+
+profile: full
+display_name: "Full Sweep"
+description: "All eight agents, full depth, tool + AI analysis."
+estimated_time: "2-5 minutes"
+
+agents:
+  mr-clean:
+    enabled: true
+    depth: deep
+  mr-muscle:
+    enabled: true
+    depth: deep
+  mr-plumber:
+    enabled: true
+    depth: deep
+  mr-shield:
+    enabled: true
+    depth: deep
+  mr-doc:
+    enabled: true
+    depth: deep
+  mr-detective:
+    enabled: true
+    depth: deep
+  mr-mentor:
+    enabled: true
+    depth: deep
+
+guard:
+  enabled: true
+  auto_apply_threshold: "MEDIUM"   # auto-apply 🟢 HIGH + 🟡 MEDIUM
+
+toolchain:
+  use_external_tools: true
+  claude_reasoning: full           # full AI reasoning pass on top of tools

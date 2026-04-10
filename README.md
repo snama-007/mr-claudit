@@ -1,4 +1,4 @@
-# Mr. Claudit 🕵️ v1.0
+# Mr. Claudit 🕵️ v1.1
 
 > **Mr. Claudit** = **Claud**e Code Aud**it** — a play on "Claude" + "Audit." Think of him as your personal code auditor living inside Claude Code, running eight specialist agents to sweep your codebase for problems before they reach production.
 
@@ -27,15 +27,30 @@ Mr. Claudit runs eight specialised agents against your codebase in parallel, the
 | 🎓 **Mr. Mentor** | Design principles & practices | SOLID violations, DRY breaches, bad naming, error handling, pattern misuse |
 | 🛡️ **Mr. Guard** | Safety watcher | Reviews ALL fixes, blocks risky changes, requires human approval |
 
+## Scan profiles
+
+```
+Mr. Claudit run                    # full sweep (default) — all 8 agents
+Mr. Claudit run --quick            # fast lint + dead code — ~30s
+Mr. Claudit run --security         # Shield + Plumber only — 1-2 min
+Mr. Claudit run --pre-commit       # staged files gate — 15-30s
+```
+
+Custom profiles supported — see `profiles/`.
+
 ## How it works
 
 ```
-Phase 1   Seven agents scan in parallel (analysis only, no files touched)
-Phase 2   Mr. Guard classifies every proposed fix (🟢 safe → 🔴 critical)
-Phase 3   Safe fixes auto-apply; risky fixes wait for your approval
-Phase 4   Tests run; any failure triggers automatic revert of the breaking fix
-Phase 5   One atomic commit with everything that passed
+Phase 0   Load scan profile + language plugin + external toolchain
+Phase 1   External tools run first (ruff, biome, snyk, etc.) — fast, precise
+Phase 2   Seven agents analyze tool output + do Claude reasoning pass — deep, contextual
+Phase 3   Mr. Guard classifies every proposed fix (🟢 safe → 🔴 critical)
+Phase 4   Safe fixes auto-apply; risky fixes wait for your approval
+Phase 5   Tests run; any failure triggers automatic revert of the breaking fix
+Phase 6   One atomic commit with everything that passed
 ```
+
+Findings tagged: 🔧 = external tool, 🤖 = Claude reasoning
 
 Mr. Guard uses a four-level confidence system:
 
@@ -224,7 +239,7 @@ mr-claudit/
 ├── SKILL.md                         # Main orchestrator — execution flow & output format
 ├── README.md                        # This file
 ├── LICENSE                          # MIT
-├── agents/
+├── agents/                          # AI analysis layer
 │   ├── mr-clean.md                  # 🧹 Dead code, bloat, smells, types, lint
 │   ├── mr-muscle.md                 # ⚡ Performance, memory, I/O, caching, bundles
 │   ├── mr-plumber.md                # 🔧 Connections, env vars, secrets, health
@@ -233,6 +248,17 @@ mr-claudit/
 │   ├── mr-detective.md              # 🔍 Test coverage & quality
 │   ├── mr-mentor.md                 # 🎓 Design principles & coding practices
 │   └── mr-guard.md                  # 🛡️ Safety watcher & confidence scoring
+├── toolchains/                      # External tool integration
+│   ├── python.yml                   # ruff, mypy, bandit, vulture, semgrep
+│   └── javascript.yml               # biome, knip, snyk, tsc
+├── plugins/                         # Language-specific checks (drop-in)
+│   ├── python/plugin.yml            # Python checks + Django/FastAPI/Flask detection
+│   └── javascript/plugin.yml        # JS/TS checks + React/Next/Express/NestJS detection
+├── profiles/                        # Scan depth configs
+│   ├── full.yml                     # All 8 agents, deep (default)
+│   ├── quick.yml                    # Clean + Shield, shallow (~30s)
+│   ├── security-only.yml            # Shield + Plumber, deep (1-2 min)
+│   └── pre-commit.yml               # Staged files gate (15-30s)
 └── references/
     ├── language-rules.md            # Python & JS/TS-specific checklists for all agents
     └── design-patterns.md           # Good/bad examples for SOLID, DRY, naming, patterns
@@ -242,11 +268,29 @@ mr-claudit/
 
 ## Supported languages
 
-- **Python** — full coverage across all seven agents
-- **JavaScript / TypeScript** — full coverage across all seven agents
+- **Python** — full coverage across all eight agents + Django, FastAPI, Flask framework detection
+- **JavaScript / TypeScript** — full coverage across all eight agents + React, Next.js, Express, NestJS framework detection
+
+Adding a language: drop a `plugins/<lang>/plugin.yml` + `toolchains/<lang>.yml`. No core changes.
 
 Other languages get the general principles applied. Language-specific rules are
 in `references/language-rules.md`.
+
+## External toolchain (optional)
+
+Mr. Claudit works without any external tools (Claude-only mode), but installing them gives faster, more precise results:
+
+**Python:**
+```bash
+pip install ruff mypy bandit vulture semgrep
+```
+
+**JavaScript / TypeScript:**
+```bash
+npm install -g @biomejs/biome knip snyk typescript
+```
+
+Tools run first (fast, line-level), then Claude adds deep contextual analysis on top.
 
 ---
 
@@ -266,12 +310,21 @@ These rules are built into every sweep and cannot be overridden:
 
 ## Contributing
 
-PRs welcome. To add a new agent:
+PRs welcome. Ways to contribute:
 
+**Add a new agent:**
 1. Create `agents/mr-<name>.md` following the existing format
 2. Add language-specific rules to `references/language-rules.md`
 3. Register the agent in `SKILL.md` (Step 3 list + output format + flow diagram)
 4. Update this README
+
+**Add a language:**
+1. Create `plugins/<lang>/plugin.yml` with agent extensions
+2. Create `toolchains/<lang>.yml` with tool mappings
+3. Update `references/language-rules.md`
+
+**Add a scan profile:**
+1. Create `profiles/<name>.yml` — enable/disable agents, set depth
 
 ---
 

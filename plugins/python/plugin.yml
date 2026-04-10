@@ -1,0 +1,134 @@
+# Mr. Claudit — Python Language Plugin v1.1
+# Drop-in language support. Add a new language by creating plugins/<lang>/plugin.yml
+
+plugin: python
+version: "1.1"
+display_name: "Python"
+file_patterns: ["*.py", "*.pyi", "pyx"]
+config_files: ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile", "poetry.lock"]
+
+# Language-specific checks each agent should add to their sweep
+agent_extensions:
+
+  mr-clean:
+    checks:
+      - id: PY-CLEAN-001
+        name: "Unused __all__ exports"
+        description: "Symbols listed in __all__ that don't exist in the module"
+      - id: PY-CLEAN-002
+        name: "Star imports"
+        description: "from module import * — pollutes namespace, hides dependencies"
+      - id: PY-CLEAN-003
+        name: "Dead except pass blocks"
+        description: "except: pass silently swallows errors"
+      - id: PY-CLEAN-004
+        name: "Unused f-string variables"
+        description: "f-string with no interpolation — just use a regular string"
+
+  mr-muscle:
+    checks:
+      - id: PY-PERF-001
+        name: "List comprehension in hot loop"
+        description: "Use generator expression instead to avoid memory allocation"
+      - id: PY-PERF-002
+        name: "String concatenation in loop"
+        description: "Use join() or io.StringIO for O(n) instead of O(n²)"
+      - id: PY-PERF-003
+        name: "Global interpreter lock bottleneck"
+        description: "CPU-bound work in threads — suggest multiprocessing or asyncio"
+      - id: PY-PERF-004
+        name: "Unbounded queryset / cursor"
+        description: "ORM .all() without limit — memory bomb on large tables"
+
+  mr-plumber:
+    checks:
+      - id: PY-CONN-001
+        name: "Missing connection pool"
+        description: "Creating new DB connections per request instead of pooling"
+      - id: PY-CONN-002
+        name: "No timeout on requests.get/post"
+        description: "HTTP calls without timeout hang forever"
+      - id: PY-CONN-003
+        name: "Hardcoded connection strings"
+        description: "DB URLs, Redis URLs in source code instead of env vars"
+      - id: PY-CONN-004
+        name: "Missing context manager"
+        description: "File/connection opened without with statement — resource leak"
+
+  mr-shield:
+    checks:
+      - id: PY-SEC-001
+        name: "SQL injection via f-string/format"
+        description: "String interpolation in SQL queries — use parameterized queries"
+      - id: PY-SEC-002
+        name: "pickle.load on untrusted data"
+        description: "Arbitrary code execution — use json or msgpack"
+      - id: PY-SEC-003
+        name: "eval() / exec() usage"
+        description: "Code injection vector — find alternatives"
+      - id: PY-SEC-004
+        name: "Weak hashing (MD5/SHA1)"
+        description: "For security purposes, use SHA-256 or bcrypt"
+      - id: PY-SEC-005
+        name: "SSRF via user-controlled URLs"
+        description: "requests.get(user_input) without URL validation"
+
+  mr-doc:
+    checks:
+      - id: PY-DOC-001
+        name: "Missing module docstring"
+        description: "Top-level module has no docstring explaining purpose"
+      - id: PY-DOC-002
+        name: "Missing type hints"
+        description: "Public function parameters without type annotations"
+      - id: PY-DOC-003
+        name: "Docstring/signature mismatch"
+        description: "Docstring documents params that don't exist or vice versa"
+      - id: PY-DOC-004
+        name: "Missing return type"
+        description: "Public function without -> return type annotation"
+
+  mr-detective:
+    checks:
+      - id: PY-TEST-001
+        name: "Untested public function"
+        description: "Public function in src/ has no corresponding test"
+      - id: PY-TEST-002
+        name: "No assertion in test"
+        description: "Test function runs code but never asserts anything"
+      - id: PY-TEST-003
+        name: "Mocking too deep"
+        description: "Test mocks internals — breaks on refactor, tests nothing"
+      - id: PY-TEST-004
+        name: "Missing conftest fixtures"
+        description: "Test files duplicate setup — extract to conftest.py"
+
+  mr-mentor:
+    checks:
+      - id: PY-DESIGN-001
+        name: "God class"
+        description: "Class with >10 methods or >300 lines — violates SRP"
+      - id: PY-DESIGN-002
+        name: "Mutable default argument"
+        description: "def fn(items=[]) — shared state between calls"
+      - id: PY-DESIGN-003
+        name: "Deep inheritance"
+        description: ">3 levels deep — prefer composition"
+      - id: PY-DESIGN-004
+        name: "Boolean parameter controlling flow"
+        description: "fn(is_admin=True) — split into separate functions"
+      - id: PY-DESIGN-005
+        name: "Bare exception handler"
+        description: "except Exception — too broad, catch specific errors"
+
+# Frameworks the plugin understands
+frameworks:
+  - name: Django
+    detect: ["manage.py", "django" in requirements]
+    extra_checks: ["N+1 ORM queries", "missing select_related", "raw SQL injection"]
+  - name: FastAPI
+    detect: ["fastapi" in requirements]
+    extra_checks: ["missing response_model", "sync in async route", "missing Depends"]
+  - name: Flask
+    detect: ["flask" in requirements]
+    extra_checks: ["missing CSRF protection", "debug=True in prod", "secret_key exposed"]
